@@ -24,7 +24,10 @@ $$
 $$
 
 State the setup that matters for interpreting the results: data, model size, compute — or write
-"not reported".
+"not reported".>
+
+<Optional original SVG diagram here, immediately after the paragraph it explains. See
+`references/figures.md` for the skeleton, classes and rules. Delete this line if unused.>
 
 ## Evidence
 
@@ -49,3 +52,9 @@ generalises, say so in a sentence and stop.>
 
 > _Not written yet. Replace this block with your own opinion — what convinced you, what you doubt,
 > and whether it changes how you build._
+
+<!--
+  The same structure becomes src/content/pt-br/papers/<slug>.md:
+  title/links/tags/dates copied, summary and body translated, headings per
+  references/translation.md, figures kept identical except alt/aria/caption.
+-->

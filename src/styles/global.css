@@ -822,6 +822,30 @@ html[data-theme='light'] .theme-toggle .icon-moon {
   color: var(--text-low);
 }
 
+/* Raster figures (paper plates) share the diagram frame. */
+.prose figure.diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: calc(var(--radius) - 4px);
+}
+
+/* Figures cropped from a paper: keep the paper's white plate in both themes. */
+.prose figure.figure-plate {
+  background: #fff;
+}
+
+.prose figure.figure-plate figcaption {
+  color: #57534a;
+  border-top-color: #d9d4c7;
+}
+
+.prose figure.figure-plate figcaption a {
+  color: #9a3412;
+}
+
 .diagram .d-box {
   fill: var(--bg-soft);
   stroke: var(--border-hi);

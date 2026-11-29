@@ -109,9 +109,16 @@ PDF:
 ```
 
 The `paper-analysis` skill (`.opencode/skills/paper-analysis/`) fetches the source, extracts
-metadata and evidence, and writes exactly one file under `src/content/papers/`. It follows the
-fixed section order used by the existing pages, reuses your tags, and stops before the last
-section.
+metadata and evidence, and writes a pair of files: `src/content/papers/<slug>.md` and its pt-BR
+translation under `src/content/pt-br/papers/`. It follows the fixed section order used by the
+existing pages, reuses your tags, adds one to three original SVG diagrams when a picture carries the
+argument better than a paragraph would, and stops before the last section.
+
+Figures use the same `figure.diagram` / `d-*` kit as the notes, so they follow both themes. Borrowed
+paper figures are the exception: the skill only hosts one when the source licence allows
+redistribution, records the attribution in the file, and links the figure otherwise. Rules and the
+SVG skeleton live in `.opencode/skills/paper-analysis/references/figures.md`; the translation
+invariants live in `references/translation.md`.
 
 **The last section is yours.** Generated pages end with:
 
@@ -150,6 +157,9 @@ concept deserves a permanent definition, write that in `notes` and link the two.
 - Inline math with `$...$`, display math with `$$...$$` (KaTeX).
 - Fenced code blocks are syntax-highlighted by Shiki.
 - Internal links are plain absolute paths: `[fine-tuning](/notes/fine-tuning/)`.
+- Diagrams are hand-written SVG inside `<figure class="diagram">`, styled by the `d-*` classes in
+  `global.css`; write figures that embed an image with `<img>`, never `![alt](/…)`, because the
+  translation check reads the latter as an unlocalized link.
 - Tables, footnotes and GFM are enabled.
 
 ### Adding a note, end to end
