@@ -62,7 +62,8 @@ an acronym and keep it in parentheses on first use.
 - Math: never change symbols, operators or layout. Translate only prose inside `\text{}`. Keep
   `$$` fences intact.
 - Frontmatter: translate `title` and `summary` only. Keep `tags`, dates, `order`, `status`, `kind`,
-  `authors`, `venue`, `year`, and `link` exactly as they are.
+  `authors`, `venue`, `year`, and `link` exactly as they are. Exception: in `papers/`, `title` is the
+  source's title, so it stays verbatim; translate only `summary`.
 - Internal links must get the locale prefix: `[notes](/notes/pre-training/)` →
   `[notas](/pt-br/notes/pre-training/)`. Leave `http(s)://`, `mailto:` and `#anchor` links alone.
 - SVG/diagram blocks: preserve all markup. Keep on-canvas `<text>` labels in English (technical
