@@ -50,9 +50,9 @@ Use these consistently.
 | default (credit) | inadimplência |
 | mixture of experts | mixture of experts (MoE) on first use, then MoE |
 
-Keep in English: *transformer, token, embedding, serving, throughput, benchmark, scaling, compute,
-GPU, VRAM, FLOPs, KV cache, LoRA, QLoRA, DoRA, RLHF, SFT, DPO, PEFT, logits, softmax*. Expand an
-acronym and keep it in parentheses on first use.
+Keep in English: *transformer, token, embedding, backbone, serving, throughput, benchmark, scaling,
+compute, GPU, VRAM, FLOPs, KV cache, LoRA, QLoRA, DoRA, RLHF, SFT, DPO, PEFT, logits, softmax*. Expand
+an acronym and keep it in parentheses on first use.
 
 ## Formatting invariants
 

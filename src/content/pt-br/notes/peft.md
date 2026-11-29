@@ -8,7 +8,7 @@ order: 90
 draft: false
 ---
 
-O fine-tuning completo atualiza todos os parâmetros de um modelo, exigindo VRAM não só para os pesos, mas também para gradientes, cópias mestras em FP32 e estados do otimizador Adam — facilmente $14$–$18$ bytes por parâmetro. O Parameter-Efficient Fine-Tuning (PEFT) congela a espinha dorsal pré-treinada e treina apenas uma fração minúscula dos pesos.
+O fine-tuning completo atualiza todos os parâmetros de um modelo, exigindo VRAM não só para os pesos, mas também para gradientes, cópias mestras em FP32 e estados do otimizador Adam — facilmente $14$–$18$ bytes por parâmetro. O Parameter-Efficient Fine-Tuning (PEFT) congela o backbone pré-treinado e treina apenas uma fração minúscula dos pesos.
 
 ## PEFT (fine-tuning eficiente em parâmetros)
 
