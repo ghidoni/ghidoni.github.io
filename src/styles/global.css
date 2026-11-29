@@ -290,6 +290,23 @@ main {
   justify-content: center;
 }
 
+/* Language switch: a text sibling of the theme button. */
+.lang-switch {
+  border: 1px solid var(--border);
+  color: var(--text-mid);
+  padding: 0.25rem 0.45rem;
+  border-radius: var(--radius);
+  line-height: 1;
+  text-decoration: none;
+  text-transform: lowercase;
+  letter-spacing: 0.04em;
+}
+
+.lang-switch:hover {
+  border-color: var(--border-hi);
+  color: var(--text-hi);
+}
+
 .theme-toggle .icon-sun {
   display: none;
 }
@@ -429,6 +446,34 @@ html[data-theme='light'] .theme-toggle .icon-moon {
   }
 }
 
+.entry-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.45rem;
+  align-items: baseline;
+  min-width: 0;
+}
+
+@media (min-width: 561px) {
+  .entry-label {
+    grid-row: 1 / span 2;
+    align-self: start;
+    padding-top: 0.25rem;
+  }
+}
+
+.lang-chip {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1;
+  color: var(--text-low);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.12rem 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
 .entry time,
 .entry .kind {
   font-family: var(--font-mono);
@@ -445,14 +490,6 @@ html[data-theme='light'] .theme-toggle .icon-moon {
 .entry .kind {
   line-height: 1.45;
   overflow-wrap: break-word;
-}
-
-@media (min-width: 561px) {
-  .entry .kind {
-    grid-row: 1 / span 2;
-    align-self: start;
-    padding-top: 0.25rem;
-  }
 }
 
 .entry a {
@@ -554,6 +591,24 @@ html[data-theme='light'] .theme-toggle .icon-moon {
   color: var(--text-mid);
   font-size: 1.02rem;
   line-height: 1.65;
+}
+
+/* Shown when a pt-BR page has no translation and renders the English body. */
+.notice {
+  margin: 1.8rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-2);
+  border-radius: var(--radius);
+  background: var(--accent-2-wash);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: var(--text-mid);
+}
+
+.notice a {
+  color: var(--accent-2);
 }
 
 .post-head .citation {
@@ -765,6 +820,30 @@ html[data-theme='light'] .theme-toggle .icon-moon {
   font-size: 0.72rem;
   line-height: 1.55;
   color: var(--text-low);
+}
+
+/* Raster figures (paper plates) share the diagram frame. */
+.prose figure.diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: calc(var(--radius) - 4px);
+}
+
+/* Figures cropped from a paper: keep the paper's white plate in both themes. */
+.prose figure.figure-plate {
+  background: #fff;
+}
+
+.prose figure.figure-plate figcaption {
+  color: #57534a;
+  border-top-color: #d9d4c7;
+}
+
+.prose figure.figure-plate figcaption a {
+  color: #9a3412;
 }
 
 .diagram .d-box {

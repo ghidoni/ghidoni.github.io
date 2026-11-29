@@ -1,0 +1,19 @@
+---
+import EntryView from '../../../components/views/EntryView.astro';
+import { getWriting } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getWriting('pt-br');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+---
+
+<EntryView
+  lang="pt-br"
+  kind="writing"
+  entry={post}
+  inLanguage={post.inLanguage}
+  hasTranslation={post.hasTranslation}
+/>

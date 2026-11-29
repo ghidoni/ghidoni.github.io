@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import { localePath, type Lang } from '../../i18n';
+import { ui } from '../../i18n/ui';
+import { getNotes, getPapers, getWriting } from '../../lib/content';
+import { slugifyTag, tagCounts } from '../../lib/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const [posts, notes, papers] = await Promise.all([
+  getWriting(lang),
+  getNotes(lang),
+  getPapers(lang),
+]);
+const counts = tagCounts([...posts, ...notes, ...papers]);
+---
+
+<Base lang={lang} title={t.tags.title} description={t.tags.description}>
+  <header class="page-head">
+    <h1>{t.tags.heading}</h1>
+    <p>{t.tags.lede}</p>
+  </header>
+
+  <ul class="tag-index">
+    {
+      [...counts.entries()].map(([tag, count]) => (
+        <li>
+          <a class="tag" href={localePath(lang, `/tags/${slugifyTag(tag)}/`)}>
+            {tag} <span class="dim">{count}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

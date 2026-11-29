@@ -8,13 +8,18 @@ interface Props {
   datetime?: string;
   /** Optional second line under the title, e.g. a citation. */
   meta?: string;
+  /** Marks an entry shown in English because the page is not translated yet. */
+  untranslated?: boolean;
 }
 
-const { href, title, summary, label, datetime, meta } = Astro.props;
+const { href, title, summary, label, datetime, meta, untranslated = false } = Astro.props;
 ---
 
 <li class="entry">
-  {label && (datetime ? <time datetime={datetime}>{label}</time> : <span class="kind">{label}</span>)}
+  <span class="entry-label">
+    {label && (datetime ? <time datetime={datetime}>{label}</time> : <span class="kind">{label}</span>)}
+    {untranslated && <span class="lang-chip">en</span>}
+  </span>
   <a href={href}>{title}</a>
   {meta && <p class="entry-meta">{meta}</p>}
   {summary && <p class="summary">{summary}</p>}

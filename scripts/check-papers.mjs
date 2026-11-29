@@ -9,22 +9,42 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const dir = 'src/content/papers';
+const dir = 'src/content';
 const marker = 'take:pending';
 const strict = process.env.STRICT_TAKES === '1';
 
-let files = [];
-try {
-  files = (await readdir(dir)).filter((file) => file.endsWith('.md'));
-} catch {
-  console.log('No src/content/papers directory; skipping take check.');
+/** Paper analyses live in both languages, under papers/ and pt-br/papers/. */
+async function collectPaperFiles(base) {
+  let entries;
+  try {
+    entries = await readdir(base, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+
+  const files = [];
+  for (const entry of entries) {
+    const full = path.join(base, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...(await collectPaperFiles(full)));
+    } else if (entry.name.endsWith('.md') && full.split(path.sep).includes('papers')) {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+const files = await collectPaperFiles(dir);
+
+if (files.length === 0) {
+  console.log('No paper analyses found; skipping take check.');
   process.exit(0);
 }
 
 const offenders = [];
 
 for (const file of files) {
-  const raw = await readFile(path.join(dir, file), 'utf8');
+  const raw = await readFile(file, 'utf8');
   if (!raw.includes(marker)) continue;
 
   const frontmatter = raw.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
@@ -41,7 +61,7 @@ if (offenders.length === 0) {
 const heading = strict ? '✗ Deploy blocked' : '⚠ Warning';
 console.error(`\n${heading}: published papers still have the placeholder "My take" section:\n`);
 for (const file of offenders) {
-  console.error(`  ${path.join(dir, file)}`);
+  console.error(`  ${file}`);
 }
 console.error(
   '\nWrite your opinion and delete the <!-- take:pending --> marker, or set `draft: true`.\n',

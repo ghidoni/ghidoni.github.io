@@ -1,6 +1,14 @@
 ---
 import { SITE } from '../consts';
+import { DEFAULT_LOCALE, localePath, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
 
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang ?? DEFAULT_LOCALE;
+const t = ui[lang];
 const year = new Date().getFullYear();
 ---
 
@@ -8,8 +16,8 @@ const year = new Date().getFullYear();
   <div class="wrap inner">
     <span>© {year} {SITE.author}</span>
     <span>
-      <a href="/rss.xml">rss</a> ·
-      <a href="https://github.com/ghidoni/ghidoni.github.io">source</a>
+      <a href={localePath(lang, '/rss.xml')}>{t.rss}</a> ·
+      <a href="https://github.com/ghidoni/ghidoni.github.io">{t.source}</a>
     </span>
   </div>
 </footer>

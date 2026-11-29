@@ -1,41 +1,19 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { getCollection, render } from 'astro:content';
-import { formatDate, slugifyTag } from '../../lib/utils';
+import EntryView from '../../components/views/EntryView.astro';
+import { getWriting } from '../../lib/content';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('writing', ({ data }) => !data.draft);
+  const posts = await getWriting('en');
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
 ---
 
-<Base title={post.data.title} description={post.data.summary} type="article">
-  <article data-pagefind-body data-pagefind-filter="section:Writing">
-    <header class="post-head">
-      <div class="meta" data-pagefind-ignore>
-        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-        <span>~/writing</span>
-      </div>
-      <h1>{post.data.title}</h1>
-      <p class="summary">{post.data.summary}</p>
-      {
-        post.data.tags.length > 0 && (
-          <div class="tags">
-            {post.data.tags.map((tag) => (
-              <a class="tag" href={`/tags/${slugifyTag(tag)}/`}>
-                {tag}
-              </a>
-            ))}
-          </div>
-        )
-      }
-    </header>
-
-    <div class="prose">
-      <Content />
-    </div>
-  </article>
-</Base>
+<EntryView
+  lang="en"
+  kind="writing"
+  entry={post}
+  inLanguage={post.inLanguage}
+  hasTranslation={post.hasTranslation}
+/>

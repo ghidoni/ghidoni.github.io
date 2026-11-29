@@ -1,30 +1,72 @@
 ---
-const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+import {
+  DEFAULT_LOCALE,
+  HTML_LANG,
+  LOCALE_LABEL,
+  alternatePath,
+  localePath,
+  otherLocale,
+  stripLocale,
+  type Lang,
+} from '../i18n';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+  /** Override the language-toggle target; `null` hides it. */
+  switchHref?: string | null;
+}
+
+const lang: Lang = Astro.props.lang ?? DEFAULT_LOCALE;
+const t = ui[lang];
+const other = otherLocale(lang);
+
+// Compare paths without the locale prefix so current-page styling works in
+// both languages.
+const path = stripLocale(Astro.url.pathname).replace(/\/+$/, '') || '/';
 const links = [
-  { href: '/writing', label: 'writing' },
-  { href: '/papers', label: 'papers' },
-  { href: '/notes', label: 'notes' },
-  { href: '/search', label: 'search' },
+  { href: '/writing', label: t.nav.writing },
+  { href: '/papers', label: t.nav.papers },
+  { href: '/notes', label: t.nav.notes },
+  { href: '/search', label: t.nav.search },
 ];
+const switchHref =
+  Astro.props.switchHref === undefined
+    ? alternatePath(lang, Astro.url.pathname)
+    : Astro.props.switchHref;
 ---
 
 <header class="site-header wrap">
-  <a class="prompt" href="/">
+  <a class="prompt" href={localePath(lang, '/')} aria-label={t.nav.home}>
     <span class="tilde">~</span>/<span class="caret">_</span>
   </a>
 
-  <nav class="site-nav" aria-label="Main">
+  <nav class="site-nav" aria-label={t.nav.label}>
     {
       links.map((link) => (
         <a
-          href={link.href}
+          href={localePath(lang, link.href)}
           aria-current={path === link.href || path.startsWith(`${link.href}/`) ? 'page' : undefined}
         >
           {link.label}
         </a>
       ))
     }
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme">
+    {
+      switchHref && (
+        <a
+          class="lang-switch"
+          href={switchHref}
+          hreflang={HTML_LANG[other]}
+          lang={HTML_LANG[other]}
+          title={t.languageSwitch}
+          aria-label={t.languageSwitch}
+        >
+          {LOCALE_LABEL[other]}
+        </a>
+      )
+    }
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label={t.themeToggle}>
       <svg class="icon icon-moon" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
         <path
           fill="currentColor"

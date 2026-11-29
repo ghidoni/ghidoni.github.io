@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linkify, type Lang } from '../../i18n';
+import { ui } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<Base lang={lang} title={t.search.title} description={t.search.description}>
+  <header class="page-head">
+    <h1>{t.search.heading}</h1>
+    <p set:html={linkify(t.search.lede, lang)} />
+  </header>
+
+  <div id="search" class="search-shell" data-lang={lang}></div>
+  <p class="search-note" id="search-note">{t.search.loading}</p>
+</Base>
+
+<script>
+  const shell = document.getElementById('search');
+  const note = document.getElementById('search-note');
+  const lang = shell?.dataset.lang ?? 'en';
+
+  const fail = (message: string) => {
+    if (note) note.textContent = message;
+  };
+
+  const messages = {
+    en: 'The search index is generated during `npm run build`, so it does not exist in dev mode. Run `npm run build && npm run preview` to try it.',
+    'pt-br':
+      'O índice de busca é gerado durante o `npm run build`, então ele não existe em modo de desenvolvimento. Rode `npm run build && npm run preview` para testar.',
+  };
+  const missing = messages[lang as keyof typeof messages] ?? messages.en;
+
+  const script = document.createElement('script');
+  script.src = '/pagefind/pagefind-ui.js';
+  script.onload = () => {
+    // @ts-expect-error — Pagefind attaches itself to window at runtime.
+    if (typeof window.PagefindUI !== 'function') return fail(missing);
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/pagefind/pagefind-ui.css';
+    document.head.appendChild(link);
+
+    // Pagefind UI picks its built-in translation from <html lang>; a few
+    // pt-BR overrides keep the wording closer to Brazilian Portuguese.
+    const translations =
+      lang === 'pt-br'
+        ? {
+            placeholder: 'Buscar…',
+            load_more: 'Carregar mais resultados',
+            zero_results: 'Nenhum resultado para [SEARCH_TERM]',
+            many_results: '[COUNT] resultados para [SEARCH_TERM]',
+            one_result: '[COUNT] resultado para [SEARCH_TERM]',
+            searching: 'Buscando por [SEARCH_TERM]…',
+          }
+        : undefined;
+
+    // @ts-expect-error — see above.
+    const ui = new window.PagefindUI({
+      element: '#search',
+      showSubResults: true,
+      showImages: false,
+      resetStyles: false,
+      translations,
+    });
+    // Scope the search to the page's language; English fallbacks on the
+    // pt-BR site are excluded from the index entirely (data-pagefind-ignore).
+    ui.triggerFilters({ Language: lang === 'pt-br' ? 'pt-BR' : 'en' });
+    note?.remove();
+  };
+  script.onerror = () => fail(missing);
+  document.head.appendChild(script);
+</script>
