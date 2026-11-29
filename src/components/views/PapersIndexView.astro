@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entry from '../../components/Entry.astro';
+import { linkify, localePath, type Lang } from '../../i18n';
+import { ui } from '../../i18n/ui';
+import { getPapers } from '../../lib/content';
+import { byDateDesc, citationLine, formatDate } from '../../lib/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const papers = (await getPapers(lang)).sort(byDateDesc);
+
+// Group by the year the analysis was written.
+const years = new Map<number, typeof papers>();
+for (const paper of papers) {
+  const year = paper.data.date.getUTCFullYear();
+  years.set(year, [...(years.get(year) ?? []), paper]);
+}
+---
+
+<Base lang={lang} title={t.papers.title} description={t.papers.description}>
+  <header class="page-head">
+    <h1>{t.papers.heading}</h1>
+    <p set:html={linkify(t.papers.lede, lang)} />
+    <div class="meta">
+      <span>{t.papers.count(papers.length)}</span>
+      <a href={localePath(lang, '/rss.xml')}>{t.rss}</a>
+    </div>
+  </header>
+
+  {
+    [...years.entries()].map(([year, group]) => (
+      <section class="section">
+        <div class="section-head">
+          <span>{year}</span>
+        </div>
+        <ul class="entry-list">
+          {group.map((paper) => (
+            <Entry
+              href={localePath(lang, `/papers/${paper.id}/`)}
+              label={formatDate(paper.data.date)}
+              datetime={paper.data.date.toISOString()}
+              title={paper.data.title}
+              meta={`${citationLine(paper.data)} · ${t.entry.status[paper.data.status]}`}
+              summary={paper.data.summary}
+              untranslated={!paper.inLanguage}
+            />
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  {papers.length === 0 && <p class="empty">{t.papers.empty}</p>}
+</Base>

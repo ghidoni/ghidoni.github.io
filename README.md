@@ -33,8 +33,8 @@ Search only exists after a build, so use `npm run build && npm run preview` to t
 
 ## Make it yours
 
-1. **Identity** — edit `src/consts.ts`: name, description, email, social links, and the "currently"
-   line on the homepage.
+1. **Identity** — edit `src/consts.ts` for your name, email and social links, and
+   `src/i18n/ui.ts` for the homepage copy in both languages.
 2. **Domain** — set `site` in `astro.config.mjs` (used for canonical URLs, RSS and the sitemap) and
    update `public/robots.txt`.
 3. **Colours and type** — every token lives at the top of `src/styles/global.css`. The dark theme is
@@ -162,6 +162,25 @@ npm run dev            # check it at /notes/prefill/
 It automatically appears in `/notes`, in its tag pages, in search, and in the sitemap. The same is
 true for anything you add under `src/content/papers/` or `src/content/writing/`.
 
+## Portuguese (pt-BR)
+
+English is served from the root and Portuguese from `/pt-br/`. Both trees are built statically. The
+header toggle is a plain link, so it works without JavaScript and stays crawlable.
+
+- **UI copy** lives in `src/i18n/ui.ts`. Add a key to `en`, then translate it in `ptBR`; the
+  type-check fails if a key is missing.
+- **Translations** go in `src/content/pt-br/<collection>/<same-slug>.md`. Keep the filename identical
+  to the English original: the toggle swaps the `/pt-br` prefix, so a renamed slug breaks the pair.
+  Internal links inside a translation must start with `/pt-br/`.
+- **Fallbacks**: a page with no translation still renders at its `/pt-br/` URL, showing the English
+  body behind a notice. That page is `noindex`, canonicalizes to English, is excluded from Pagefind
+  and emits no `hreflang` pair.
+- **Tags stay canonical in English** (slugs are never translated), so tag URLs match across
+  languages. Translate the labels later if you want them localized.
+- When a translation lands, nothing else changes: indexes, tag pages, sitemap and RSS pick it up.
+
+The Portuguese feed is at `/pt-br/rss.xml` and only carries translated entries.
+
 ## Deploy to GitHub Pages
 
 1. Create a repository named **`<your-username>.github.io`** — this serves the site at the domain
@@ -203,24 +222,33 @@ build output is identical.
 
 ```
 src/
-  consts.ts              site identity (name, socials, description)
-  content.config.ts      schemas for the two collections
+  consts.ts              site identity (name, email, socials)
+  content.config.ts      schemas shared by both languages
+  i18n/
+    index.ts             locales, path helpers, inline-link renderer
+    ui.ts                UI copy for en and pt-BR
   content/
     writing/*.md         dated posts
     papers/*.md          cited paper analyses
     notes/*.md           evergreen reference pages
+    pt-br/               translations, same slugs: writing/, papers/, notes/
   layouts/Base.astro     <head>, header, footer, theme bootstrap
   components/            Header, Footer, Entry
-  lib/utils.ts           date formatting, sorting, tag slugs
+  components/views/      page bodies, shared by both languages
+  lib/
+    utils.ts             date formatting, sorting, tag slugs
+    content.ts           language-aware loading + English fallbacks
+    feed.ts              per-language RSS
   pages/
-    index.astro          homepage
+    index.astro          homepage (English)
     writing/             index + [slug]
     papers/              index + [slug]
-    notes/                index + [slug]
-    tags/                 index + [tag]
+    notes/               index + [slug]
+    tags/                index + [tag]
     search.astro         Pagefind UI
     rss.xml.ts           feed
-    404.astro
+    404.astro            bilingual
+    pt-br/               the same routes in Portuguese
   styles/global.css      design tokens + all styling
 public/                   favicon, robots.txt, CNAME
 scripts/
@@ -233,6 +261,7 @@ scripts/
 ## Included
 
 - Dark/light theme with no flash on load, remembered in `localStorage`
+- English + pt-BR trees: language toggle (works without JS), hreflang, per-language RSS
 - Per-year archives for writing and papers, tag pages, RSS, sitemap
 - KaTeX, Shiki, Pagefind search with section filters
 - SEO tags, canonical URLs, reduced-motion support, skip link
@@ -249,4 +278,4 @@ Analytics, comments, and a CMS. Add them only when you miss them:
 
 `src/content/writing/starting-the-tfm-log.md`, `src/content/papers/roformer-rotary-position-embedding.md`
 and the four files in `src/content/notes/` are seeds written to demonstrate the format. Replace them
-with your own.
+with your own. The pt-BR samples in `src/content/pt-br/` are the same seeds translated.

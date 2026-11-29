@@ -1,0 +1,145 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entry from '../../components/Entry.astro';
+import { SITE } from '../../consts';
+import { localePath, type Lang } from '../../i18n';
+import { ui } from '../../i18n/ui';
+import { getNotes, getPapers, getWriting } from '../../lib/content';
+import { byDateDesc, byOrder, citationLine, formatDate } from '../../lib/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const href = (path: string) => localePath(lang, path);
+
+const posts = (await getWriting(lang)).sort(byDateDesc).slice(0, 5);
+const papers = (await getPapers(lang)).sort(byDateDesc).slice(0, 3);
+const notes = (await getNotes(lang)).sort(byOrder).slice(0, 6);
+---
+
+<Base lang={lang}>
+  <section class="hero">
+    <h1>
+      {t.home.greeting} {SITE.author}<br />
+      <span class="dim">{t.home.tail}</span>
+    </h1>
+    <p class="lede">{t.site.description}</p>
+    <p class="now">{t.site.now}</p>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span>~/writing</span>
+      <a href={href('/writing/')}>{t.home.all}</a>
+    </div>
+    {
+      posts.length ? (
+        <ul class="entry-list">
+          {posts.map((post) => (
+            <Entry
+              href={href(`/writing/${post.id}/`)}
+              label={formatDate(post.data.date)}
+              datetime={post.data.date.toISOString()}
+              title={post.data.title}
+              summary={post.data.summary}
+              untranslated={!post.inLanguage}
+            />
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">{t.home.noWriting}</p>
+      )
+    }
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span>~/papers</span>
+      <a href={href('/papers/')}>{t.home.all}</a>
+    </div>
+    {
+      papers.length ? (
+        <ul class="entry-list">
+          {papers.map((paper) => (
+            <Entry
+              href={href(`/papers/${paper.id}/`)}
+              label={formatDate(paper.data.date)}
+              datetime={paper.data.date.toISOString()}
+              title={paper.data.title}
+              meta={citationLine(paper.data)}
+              summary={paper.data.summary}
+              untranslated={!paper.inLanguage}
+            />
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">{t.home.noPapers}</p>
+      )
+    }
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span>~/notes</span>
+      <a href={href('/notes/')}>{t.home.all}</a>
+    </div>
+    {
+      notes.length ? (
+        <ul class="entry-list">
+          {notes.map((note) => (
+            <Entry
+              href={href(`/notes/${note.id}/`)}
+              label={note.data.tags[0] ?? t.home.noteLabel}
+              title={note.data.title}
+              summary={note.data.summary}
+              untranslated={!note.inLanguage}
+            />
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">{t.home.noNotes}</p>
+      )
+    }
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span>{t.home.socials}</span></div>
+    <nav class="socials" aria-label={t.home.socialsLabel}>
+      {
+        SITE.socials.map((social) => (
+          <a href={social.href} rel="me noopener">
+            {social.label}
+          </a>
+        ))
+      }
+    </nav>
+  </section>
+</Base>
+
+<style>
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .socials a {
+    color: var(--text-mid);
+    text-decoration: none;
+  }
+
+  .socials a::before {
+    content: '* ';
+    color: var(--text-low);
+  }
+
+  .socials a:hover {
+    color: var(--accent);
+  }
+</style>

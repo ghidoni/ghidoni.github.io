@@ -4,38 +4,90 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../consts';
+import {
+  DEFAULT_LOCALE,
+  HTML_LANG,
+  LOCALES,
+  OG_LOCALE,
+  localePath,
+  stripLocale,
+  type Lang,
+} from '../i18n';
+import { ui } from '../i18n/ui';
 
 interface Props {
   title?: string;
   description?: string;
   /** Set for article pages so the OG type is correct. */
   type?: 'website' | 'article';
+  /** Language of the page. Defaults to English. */
+  lang?: Lang;
+  /** False when this page has no counterpart in the other language. */
+  translated?: boolean;
+  /** False for English fallbacks on the Portuguese site: noindex, no search. */
+  indexable?: boolean;
+  /** Override the language-toggle target; `null` hides the toggle. */
+  languageSwitchHref?: string | null;
 }
 
-const { title, description = SITE.description, type = 'website' } = Astro.props;
+const {
+  title,
+  description,
+  type = 'website',
+  lang = DEFAULT_LOCALE,
+  translated = true,
+  indexable = true,
+  languageSwitchHref,
+} = Astro.props;
+const t = ui[lang];
 const pageTitle = title ? `${title} — ${SITE.title}` : SITE.title;
-const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const metaDescription = description ?? t.site.description;
+
+const path = Astro.url.pathname;
+const canonicalPath = !indexable ? stripLocale(path) : path;
+const canonical = new URL(canonicalPath, SITE.url).href;
+
+// Only advertise hreflang pairs that are really translated. Listing an
+// English fallback as `pt-BR` would be a duplicate-content signal.
+const alternates = translated
+  ? LOCALES.map((locale) => ({
+      hreflang: HTML_LANG[locale],
+      href: new URL(localePath(locale, stripLocale(path)), SITE.url).href,
+    }))
+  : [];
+const defaultHref = new URL(localePath(DEFAULT_LOCALE, stripLocale(path)), SITE.url).href;
+
+const feedPath = localePath(lang, '/rss.xml');
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang={HTML_LANG[lang]} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
     <meta name="author" content={SITE.author} />
+    {!indexable && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content="#04070d" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#faf7f1" media="(prefers-color-scheme: light)" />
     <link rel="canonical" href={canonical} />
+    {alternates.map((alternate) => (
+      <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+    ))}
+    {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={defaultHref} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href={feedPath} />
 
     <meta property="og:type" content={type} />
     <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    {LOCALES.filter((locale) => locale !== lang).map((locale) => (
+      <meta property="og:locale:alternate" content={OG_LOCALE[locale]} />
+    ))}
     <meta name="twitter:card" content="summary" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -59,12 +111,12 @@ const canonical = new URL(Astro.url.pathname, SITE.url).href;
     </script>
   </head>
 
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <Header />
-    <main id="main" class="wrap">
+  <body data-pagefind-ignore={indexable ? undefined : 'all'}>
+    <a class="skip" href="#main">{t.skip}</a>
+    <Header lang={lang} switchHref={languageSwitchHref} />
+    <main id="main" class="wrap" data-pagefind-filter={`Language:${HTML_LANG[lang]}`}>
       <slot />
     </main>
-    <Footer />
+    <Footer lang={lang} />
   </body>
 </html>

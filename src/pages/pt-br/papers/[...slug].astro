@@ -1,0 +1,19 @@
+---
+import EntryView from '../../../components/views/EntryView.astro';
+import { getPapers } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const papers = await getPapers('pt-br');
+  return papers.map((paper) => ({ params: { slug: paper.id }, props: { paper } }));
+}
+
+const { paper } = Astro.props;
+---
+
+<EntryView
+  lang="pt-br"
+  kind="papers"
+  entry={paper}
+  inLanguage={paper.inLanguage}
+  hasTranslation={paper.hasTranslation}
+/>

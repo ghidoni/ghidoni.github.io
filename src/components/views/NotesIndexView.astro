@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entry from '../../components/Entry.astro';
+import { linkify, localePath, type Lang } from '../../i18n';
+import { ui } from '../../i18n/ui';
+import { getNotes } from '../../lib/content';
+import { byOrder, slugifyTag, tagCounts } from '../../lib/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const notes = (await getNotes(lang)).sort(byOrder);
+const tags = [...tagCounts(notes).entries()];
+---
+
+<Base lang={lang} title={t.notes.title} description={t.notes.description}>
+  <header class="page-head">
+    <h1>{t.notes.heading}</h1>
+    <p set:html={linkify(t.notes.lede, lang)} />
+    <div class="meta">
+      <span>{t.notes.count(notes.length)}</span>
+      <span>{t.notes.tagCount(tags.length)}</span>
+    </div>
+  </header>
+
+  {
+    tags.length > 0 && (
+      <div class="tags">
+        {tags.map(([tag, count]) => (
+          <a class="tag" href={localePath(lang, `/tags/${slugifyTag(tag)}/`)}>
+            {tag} <span class="dim">{count}</span>
+          </a>
+        ))}
+      </div>
+    )
+  }
+
+  <section class="section">
+    <div class="section-head">
+      <span>{t.notes.allPages}</span>
+      <span>{t.notes.foundations}</span>
+    </div>
+    <ul class="entry-list">
+      {
+        notes.map((note) => (
+          <Entry
+            href={localePath(lang, `/notes/${note.id}/`)}
+            label={note.data.tags.slice(0, 2).join(', ') || t.home.noteLabel}
+            title={note.data.title}
+            summary={note.data.summary}
+            untranslated={!note.inLanguage}
+          />
+        ))
+      }
+    </ul>
+    {notes.length === 0 && <p class="empty">{t.notes.empty}</p>}
+  </section>
+</Base>

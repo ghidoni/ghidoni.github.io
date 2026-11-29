@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entry from '../../components/Entry.astro';
+import { linkify, localePath, type Lang } from '../../i18n';
+import { ui } from '../../i18n/ui';
+import { getWriting } from '../../lib/content';
+import { byDateDesc, formatDate } from '../../lib/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const posts = (await getWriting(lang)).sort(byDateDesc);
+
+// Group by year, newest first.
+const years = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.date.getUTCFullYear();
+  years.set(year, [...(years.get(year) ?? []), post]);
+}
+---
+
+<Base lang={lang} title={t.writing.title} description={t.writing.description}>
+  <header class="page-head">
+    <h1>{t.writing.heading}</h1>
+    <p set:html={linkify(t.writing.lede, lang)} />
+    <div class="meta">
+      <span>{t.writing.count(posts.length)}</span>
+      <a href={localePath(lang, '/rss.xml')}>{t.rss}</a>
+    </div>
+  </header>
+
+  {
+    [...years.entries()].map(([year, group]) => (
+      <section class="section">
+        <div class="section-head">
+          <span>{year}</span>
+        </div>
+        <ul class="entry-list">
+          {group.map((post) => (
+            <Entry
+              href={localePath(lang, `/writing/${post.id}/`)}
+              label={formatDate(post.data.date)}
+              datetime={post.data.date.toISOString()}
+              title={post.data.title}
+              summary={post.data.summary}
+              untranslated={!post.inLanguage}
+            />
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  {posts.length === 0 && <p class="empty">{t.writing.empty}</p>}
+</Base>

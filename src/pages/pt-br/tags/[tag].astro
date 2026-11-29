@@ -1,0 +1,21 @@
+---
+import TagView from '../../../components/views/TagView.astro';
+import { getTagBuckets } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const buckets = await getTagBuckets('pt-br');
+  return [...buckets.values()].map((bucket) => ({
+    params: { tag: bucket.slug },
+    props: {
+      label: bucket.label,
+      posts: bucket.posts,
+      notes: bucket.notes,
+      papers: bucket.papers,
+    },
+  }));
+}
+
+const { label, posts, notes, papers } = Astro.props;
+---
+
+<TagView lang="pt-br" label={label} posts={posts} notes={notes} papers={papers} />
