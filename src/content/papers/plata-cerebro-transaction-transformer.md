@@ -125,8 +125,3 @@ group build without reasoning about folds or leakage. That, more than the archit
 model shipped.
 
 ## My take
-
-<!-- take:pending -->
-
-> _Not written yet. Replace this block with your own opinion — what convinced you, what you doubt,
-> and whether it changes how you build._
