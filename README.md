@@ -181,6 +181,12 @@ header toggle is a plain link, so it works without JavaScript and stays crawlabl
 
 The Portuguese feed is at `/pt-br/rss.xml` and only carries translated entries.
 
+`npm run i18n:status` prints coverage and fails if an existing translation has drifted structurally
+from its English source (different heading count, math blocks, SVG count, frontmatter keys or tags,
+or an internal link that lacks `/pt-br/`). Missing pages only warn; set `STRICT_TRANSLATIONS=1` to
+make them fail in CI. The full contract, voice and glossary are in
+[`docs/translation-guide.md`](docs/translation-guide.md).
+
 ## Deploy to GitHub Pages
 
 1. Create a repository named **`<your-username>.github.io`** — this serves the site at the domain
