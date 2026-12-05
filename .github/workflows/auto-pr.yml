@@ -1,0 +1,76 @@
+name: Auto PR for feat branches
+
+on:
+  push:
+    # `feat*` catches `feat`, `feat-foo`, `feature/...`;
+    # `feat/**` catches `feat/foo` (`*` does not match `/`).
+    branches:
+      - 'feat*'
+      - 'feat/**'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# Serialize runs per branch so two quick pushes cannot both open a PR.
+concurrency:
+  group: auto-pr-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  open-pr:
+    # Never run for branch deletions.
+    if: github.event.deleted == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open a pull request if none is open
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const branch = context.ref.replace('refs/heads/', '');
+            const base = context.payload.repository.default_branch;
+            const { owner, repo } = context.repo;
+
+            const { data: open } = await github.rest.pulls.list({
+              owner,
+              repo,
+              head: `${owner}:${branch}`,
+              base,
+              state: 'open',
+              per_page: 1,
+            });
+
+            if (open.length > 0) {
+              core.info(`PR #${open[0].number} is already open for '${branch}' — nothing to do.`);
+              return;
+            }
+
+            const slug = branch.replace(/^feat[/_-]?/, '') || branch;
+            const compareUrl =
+              `${context.serverUrl}/${owner}/${repo}/compare/${base}...${branch}?expand=1`;
+
+            try {
+              const { data: pr } = await github.rest.pulls.create({
+                owner,
+                repo,
+                head: branch,
+                base,
+                title: `feat: ${slug}`,
+                body: [
+                  `Automated pull request for \`${branch}\`.`,
+                  '',
+                  `[Compare changes](${compareUrl})`,
+                  '',
+                  '---',
+                  'Opened automatically by the **Auto PR for feat branches** workflow.',
+                ].join('\n'),
+              });
+              core.info(`Created PR #${pr.number}: ${pr.html_url}`);
+            } catch (error) {
+              // Another run (or a manual PR) got there first.
+              if (error.status === 422) {
+                core.info(`A pull request for '${branch}' already exists — skipping.`);
+                return;
+              }
+              throw error;
+            }
