@@ -44,6 +44,43 @@ Três encoders se empilham: estado de perfil (bidirecional, RoPE no tempo), even
 
 A adaptação é uma sonda linear sobre `[USR]` congelado, o último `[EVT]`, ou ambos (padronizados, L-BFGS), ou LoRA (posto 8, projeções QKV e MLP, 2–4% dos pesos). Infra: índice LMDB, shards Parquet por contagem de eventos, batching dinâmico até um orçamento de tokens, packing com um kernel de atenção de comprimento variável. Os modelos de 10M e 100M treinaram em 16 H100s (o pequeno em cerca de dois dias), o de 1B em 32 H100s por aproximadamente duas semanas, bf16, Muon mais AdamW.
 
+<figure class="diagram">
+  <svg viewBox="0 0 640 250" role="img" aria-label="Arquitetura do PRAGMA: encoders separados de perfil e eventos alimentando um history encoder bidirecional, com RoPE sobre o tempo decorrido" data-pagefind-ignore>
+    <defs>
+      <marker id="prag-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--text-mid)" />
+      </marker>
+    </defs>
+    <text class="d-text-hi" x="320" y="22" text-anchor="middle">Two branches, one history encoder</text>
+    <rect class="d-box" x="16" y="60" width="150" height="46" rx="6" />
+    <text class="d-text-hi" x="91" y="80" text-anchor="middle">profile state</text>
+    <text class="d-text-low" x="91" y="96" text-anchor="middle">plan, tenure, region</text>
+    <rect class="d-box" x="16" y="150" width="150" height="46" rx="6" />
+    <text class="d-text-hi" x="91" y="170" text-anchor="middle">events</text>
+    <text class="d-text-low" x="91" y="186" text-anchor="middle">17 types, key = value</text>
+    <rect class="d-box" x="200" y="60" width="140" height="46" rx="6" />
+    <text class="d-text-hi" x="270" y="80" text-anchor="middle">profile encoder</text>
+    <text class="d-text-low" x="270" y="96" text-anchor="middle">bidirectional · RoPE</text>
+    <rect class="d-box" x="200" y="150" width="140" height="46" rx="6" />
+    <text class="d-text-hi" x="270" y="170" text-anchor="middle">event encoder</text>
+    <text class="d-text-low" x="270" y="186" text-anchor="middle">one [EVT] per event</text>
+    <rect class="d-box-accent" x="376" y="95" width="130" height="60" rx="6" />
+    <text class="d-text-accent" x="441" y="115" text-anchor="middle">history encoder</text>
+    <text class="d-text-low" x="441" y="131" text-anchor="middle">[USR] + events</text>
+    <text class="d-text-low" x="441" y="145" text-anchor="middle">RoPE on Δt</text>
+    <rect class="d-box" x="540" y="95" width="84" height="60" rx="6" />
+    <text class="d-text-hi" x="582" y="118" text-anchor="middle">MLM head</text>
+    <text class="d-text-low" x="582" y="136" text-anchor="middle">3d → vocab</text>
+    <line class="d-line" x1="166" y1="83" x2="200" y2="83" marker-end="url(#prag-arr)" />
+    <line class="d-line" x1="166" y1="173" x2="200" y2="173" marker-end="url(#prag-arr)" />
+    <line class="d-line" x1="340" y1="83" x2="376" y2="110" marker-end="url(#prag-arr)" />
+    <line class="d-line" x1="340" y1="173" x2="376" y2="140" marker-end="url(#prag-arr)" />
+    <line class="d-line" x1="506" y1="125" x2="540" y2="125" marker-end="url(#prag-arr)" />
+    <text class="d-text-low" x="320" y="228" text-anchor="middle">masked-token logits read the event state, the history [EVT] and the history [USR]</text>
+  </svg>
+  <figcaption>O estado de perfil e os eventos são codificados separadamente, e um history encoder bidirecional mistura os dois; o tempo entra só via RoPE.</figcaption>
+</figure>
+
 ## Evidência
 
 Os dados de pré-treinamento são 26M registros de 111 países, 24B eventos, 207B tokens, restritos a uma janela de 25 meses (2023–2025). O truncamento mantém os 6.500 eventos mais recentes por registro, 24 tokens por evento, 200 tokens de perfil. Todos os números downstream são $(x/\text{baseline} - 1)\%$ contra baselines específicos de tarefa não nomeados; as métricas absolutas são omitidas.

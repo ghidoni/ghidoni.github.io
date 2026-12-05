@@ -99,6 +99,37 @@ supervised on the task. The reported average gain is 104% across HR@K and NDCG@K
 figure. Scaling is also figures: data scaling trends up with an extrapolated point at one trillion
 transactions, model scaling saturates, and both are run in 16-bit precision.
 
+<figure class="diagram">
+  <svg viewBox="0 0 640 250" role="img" aria-label="Grouped bars of Prec@1 by categorical field for independent versus shared negative sampling" data-pagefind-ignore>
+    <text class="d-text-hi" x="320" y="22" text-anchor="middle">Negative pool size decides the high-cardinality heads</text>
+    <line class="d-axis" x1="60" y1="210" x2="620" y2="210" />
+    <line class="d-grid" x1="60" y1="157" x2="620" y2="157" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="60" y1="103" x2="620" y2="103" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="60" y1="50" x2="620" y2="50" stroke-dasharray="3 5" />
+    <text class="d-text-low" x="52" y="214" text-anchor="end">0</text>
+    <text class="d-text-low" x="52" y="161" text-anchor="end">0.2</text>
+    <text class="d-text-low" x="52" y="107" text-anchor="end">0.4</text>
+    <text class="d-text-low" x="52" y="54" text-anchor="end">0.6</text>
+    <rect class="d-box-alt" x="90" y="194" width="30" height="16" rx="2" />
+    <rect class="d-box-accent" x="124" y="172" width="30" height="38" rx="2" />
+    <rect class="d-box-alt" x="230" y="174" width="30" height="36" rx="2" />
+    <rect class="d-box-accent" x="264" y="160" width="30" height="50" rx="2" />
+    <rect class="d-box-alt" x="370" y="95" width="30" height="115" rx="2" />
+    <rect class="d-box-accent" x="404" y="94" width="30" height="116" rx="2" />
+    <rect class="d-box-alt" x="510" y="60" width="30" height="150" rx="2" />
+    <rect class="d-box-accent" x="544" y="60" width="30" height="150" rx="2" />
+    <text class="d-text" x="130" y="230" text-anchor="middle">merchant</text>
+    <text class="d-text" x="270" y="230" text-anchor="middle">city</text>
+    <text class="d-text" x="410" y="230" text-anchor="middle">category</text>
+    <text class="d-text" x="550" y="230" text-anchor="middle">country</text>
+    <rect class="d-box-alt" x="380" y="34" width="12" height="12" rx="2" />
+    <text class="d-text-low" x="398" y="45">5 negatives</text>
+    <rect class="d-box-accent" x="500" y="34" width="12" height="12" rx="2" />
+    <text class="d-text-low" x="518" y="45">1,024 shared</text>
+  </svg>
+  <figcaption>Five independent negatives are enough for low-cardinality fields; merchant and city accuracy only arrives with the shared 1,024-negative pool.</figcaption>
+</figure>
+
 ## Limits and failure modes
 
 Almost nothing in the headline is checkable. RI is a ratio to an unnamed deployed system, and the

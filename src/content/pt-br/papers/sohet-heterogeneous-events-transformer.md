@@ -86,6 +86,31 @@ as duas codificações de tempo. A perda clara é PhysioNet2012, 0,818 contra 0,
 foram reaproveitados do paper do EBES sem variância, enquanto o SOHET teve 50 trials de Optuna por conjunto
 de dados e cinco seeds; 15% do treino foi separado para tuning.
 
+<figure class="diagram">
+  <svg viewBox="0 0 640 240" role="img" aria-label="Barras horizontais de contagem de parâmetros do SOHET e de seus três baselines com AP supervisionado entre parênteses" data-pagefind-ignore>
+    <text class="d-text-hi" x="320" y="22" text-anchor="middle">Parameters, with supervised AP in parentheses</text>
+    <line class="d-axis" x1="200" y1="40" x2="200" y2="206" />
+    <line class="d-grid" x1="200" y1="70" x2="590" y2="70" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="200" y1="110" x2="590" y2="110" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="200" y1="150" x2="590" y2="150" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="200" y1="190" x2="590" y2="190" stroke-dasharray="3 5" />
+    <rect class="d-box-accent" x="200" y="50" width="375" height="20" rx="3" />
+    <text class="d-text-accent" x="583" y="65">79M</text>
+    <rect class="d-box" x="200" y="90" width="52" height="20" rx="3" />
+    <text class="d-text" x="260" y="105">11M</text>
+    <rect class="d-box" x="200" y="130" width="48" height="20" rx="3" />
+    <text class="d-text" x="256" y="145">10M</text>
+    <rect class="d-box" x="200" y="170" width="24" height="20" rx="3" />
+    <text class="d-text" x="232" y="185">5M</text>
+    <text class="d-text-hi" x="16" y="65">SOHET (.452)</text>
+    <text class="d-text-low" x="16" y="105">FlexTPP (.414)</text>
+    <text class="d-text-low" x="16" y="145">NAPPT (.427)</text>
+    <text class="d-text-low" x="16" y="185">CIPPT (.406)</text>
+    <text class="d-text-low" x="320" y="228" text-anchor="middle">7× the parameters of the strongest baseline, and a 5.8% AP lead</text>
+  </svg>
+  <figcaption>O vencedor carrega 7× os parâmetros do baseline mais próximo e 16× do menor, e nenhuma ablação separa a arquitetura da capacidade.</figcaption>
+</figure>
+
 ## Limites e modos de falha
 
 Os autores dizem isso sem rodeios: nenhum estudo de ablação. Os encoders específicos por tipo de evento, a
