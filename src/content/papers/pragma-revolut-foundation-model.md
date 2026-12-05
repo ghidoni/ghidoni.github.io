@@ -67,6 +67,43 @@ LoRA (rank 8, QKV and MLP projections, 2–4% of weights). Infra: LMDB index, Pa
 count, dynamic batching to a token budget, packing with a varlen attention kernel. The 10M and 100M models trained on 16 H100s (the small one in about two days), the 1B on 32
 H100s for roughly two weeks, bf16, Muon plus AdamW.
 
+<figure class="diagram">
+  <svg viewBox="0 0 640 250" role="img" aria-label="Architecture of PRAGMA: separate profile and event encoders feeding a bidirectional history encoder, with RoPE on elapsed time" data-pagefind-ignore>
+    <defs>
+      <marker id="prag-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--text-mid)" />
+      </marker>
+    </defs>
+    <text class="d-text-hi" x="320" y="22" text-anchor="middle">Two branches, one history encoder</text>
+    <rect class="d-box" x="16" y="60" width="150" height="46" rx="6" />
+    <text class="d-text-hi" x="91" y="80" text-anchor="middle">profile state</text>
+    <text class="d-text-low" x="91" y="96" text-anchor="middle">plan, tenure, region</text>
+    <rect class="d-box" x="16" y="150" width="150" height="46" rx="6" />
+    <text class="d-text-hi" x="91" y="170" text-anchor="middle">events</text>
+    <text class="d-text-low" x="91" y="186" text-anchor="middle">17 types, key = value</text>
+    <rect class="d-box" x="200" y="60" width="140" height="46" rx="6" />
+    <text class="d-text-hi" x="270" y="80" text-anchor="middle">profile encoder</text>
+    <text class="d-text-low" x="270" y="96" text-anchor="middle">bidirectional · RoPE</text>
+    <rect class="d-box" x="200" y="150" width="140" height="46" rx="6" />
+    <text class="d-text-hi" x="270" y="170" text-anchor="middle">event encoder</text>
+    <text class="d-text-low" x="270" y="186" text-anchor="middle">one [EVT] per event</text>
+    <rect class="d-box-accent" x="376" y="95" width="130" height="60" rx="6" />
+    <text class="d-text-accent" x="441" y="115" text-anchor="middle">history encoder</text>
+    <text class="d-text-low" x="441" y="131" text-anchor="middle">[USR] + events</text>
+    <text class="d-text-low" x="441" y="145" text-anchor="middle">RoPE on Δt</text>
+    <rect class="d-box" x="540" y="95" width="84" height="60" rx="6" />
+    <text class="d-text-hi" x="582" y="118" text-anchor="middle">MLM head</text>
+    <text class="d-text-low" x="582" y="136" text-anchor="middle">3d → vocab</text>
+    <line class="d-line" x1="166" y1="83" x2="200" y2="83" marker-end="url(#prag-arr)" />
+    <line class="d-line" x1="166" y1="173" x2="200" y2="173" marker-end="url(#prag-arr)" />
+    <line class="d-line" x1="340" y1="83" x2="376" y2="110" marker-end="url(#prag-arr)" />
+    <line class="d-line" x1="340" y1="173" x2="376" y2="140" marker-end="url(#prag-arr)" />
+    <line class="d-line" x1="506" y1="125" x2="540" y2="125" marker-end="url(#prag-arr)" />
+    <text class="d-text-low" x="320" y="228" text-anchor="middle">masked-token logits read the event state, the history [EVT] and the history [USR]</text>
+  </svg>
+  <figcaption>Profile state and events are encoded separately, then a bidirectional history encoder mixes them; time enters only through RoPE.</figcaption>
+</figure>
+
 ## Evidence
 
 Pre-training data is 26M records from 111 countries, 24B events, 207B tokens, restricted to a

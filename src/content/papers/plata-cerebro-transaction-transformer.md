@@ -63,6 +63,32 @@ $$
 A second, solo head is trained without the application score at all. Serving ships three artifacts per
 account — solo score, residual and embedding — never the sum.
 
+<figure class="diagram">
+  <svg viewBox="0 0 640 250" role="img" aria-label="Five cross-fitted heirs around a shared LUCA checkpoint, linked in a ring by an alignment loss" data-pagefind-ignore>
+    <text class="d-text-hi" x="320" y="24" text-anchor="middle">Five heirs, one ancestor, one honest score</text>
+    <line class="d-line-dashed" x1="320" y1="52" x2="394" y2="106" />
+    <line class="d-line-dashed" x1="394" y1="106" x2="366" y2="193" />
+    <line class="d-line-dashed" x1="366" y1="193" x2="274" y2="193" />
+    <line class="d-line-dashed" x1="274" y1="193" x2="246" y2="106" />
+    <line class="d-line-dashed" x1="246" y1="106" x2="320" y2="52" />
+    <circle class="d-box-accent" cx="320" cy="130" r="34" />
+    <text class="d-text-accent" x="320" y="127" text-anchor="middle">LUCA</text>
+    <text class="d-text-low" x="320" y="143" text-anchor="middle">28 days</text>
+    <circle class="d-box" cx="320" cy="52" r="22" />
+    <text class="d-text" x="320" y="56" text-anchor="middle">h1</text>
+    <circle class="d-box" cx="394" cy="106" r="22" />
+    <text class="d-text" x="394" y="110" text-anchor="middle">h2</text>
+    <circle class="d-box" cx="366" cy="193" r="22" />
+    <text class="d-text" x="366" y="197" text-anchor="middle">h3</text>
+    <circle class="d-box" cx="274" cy="193" r="22" />
+    <text class="d-text" x="274" y="197" text-anchor="middle">h4</text>
+    <circle class="d-box" cx="246" cy="106" r="22" />
+    <text class="d-text" x="246" y="110" text-anchor="middle">h5</text>
+    <text class="d-text-low" x="16" y="236">each heir trains on 4 of 5 folds; the ring loss ties neighbours on shared folds</text>
+  </svg>
+  <figcaption>Cross-fitting gives honest scores; a shared ancestor and a ring loss keep the five embedding spaces comparable.</figcaption>
+</figure>
+
 ## Evidence
 
 The evaluation is out-of-time, on the first credit-line decision for every account, against the

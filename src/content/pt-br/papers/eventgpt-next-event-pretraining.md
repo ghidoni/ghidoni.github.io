@@ -92,6 +92,43 @@ de 0,934 para 0,950. O RoPE temporal pontua 0,781 contra 0,778 para posições o
 entre seeds. Remover a perda sobre tokens de intervalo, valor e geohash não muda nada, janelas de 4.096 e
 8.192 tokens não ajudam (0,780 contra 0,788), e o fine-tuning deixa a média em 0,788.
 
+<figure class="diagram">
+  <svg viewBox="0 0 640 240" role="img" aria-label="Gráfico de pontos do ROC-AUC médio oficial do EventGPT e de quatro baselines na mesma fold de teste" data-pagefind-ignore>
+    <text class="d-text-hi" x="320" y="22" text-anchor="middle">Official mean, same test fold</text>
+    <line class="d-axis" x1="170" y1="48" x2="170" y2="216" />
+    <line class="d-grid" x1="170" y1="64" x2="590" y2="64" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="170" y1="100" x2="590" y2="100" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="170" y1="136" x2="590" y2="136" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="170" y1="172" x2="590" y2="172" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="170" y1="208" x2="590" y2="208" stroke-dasharray="3 5" />
+    <line class="d-line" x1="170" y1="64" x2="495" y2="64" />
+    <circle class="d-cell-hi" cx="495" cy="64" r="4" />
+    <text class="d-text-accent" x="503" y="68">0.816</text>
+    <line class="d-line" x1="170" y1="100" x2="458" y2="100" />
+    <circle class="d-cell-hi" cx="458" cy="100" r="4" />
+    <text class="d-text-accent" x="466" y="104">0.803</text>
+    <line class="d-line" x1="170" y1="136" x2="414" y2="136" />
+    <circle class="d-cell-hi" cx="414" cy="136" r="4" />
+    <text class="d-text-accent" x="422" y="140">0.787</text>
+    <line class="d-line" x1="170" y1="172" x2="386" y2="172" />
+    <circle class="d-cell-hi" cx="386" cy="172" r="4" />
+    <text class="d-text-accent" x="394" y="176">0.777</text>
+    <line class="d-line" x1="170" y1="208" x2="386" y2="208" />
+    <circle class="d-cell-hi" cx="386" cy="208" r="4" />
+    <text class="d-text-accent" x="394" y="212">0.777</text>
+    <text class="d-text-low" x="16" y="68">engineered features</text>
+    <text class="d-text-low" x="16" y="104">token counts, full</text>
+    <text class="d-text-low" x="16" y="140">EventGPT, aligned</text>
+    <text class="d-text-low" x="16" y="176">token counts, window</text>
+    <text class="d-text-low" x="16" y="212">flat decoder</text>
+    <text class="d-text-low" x="170" y="234" text-anchor="middle">0.70</text>
+    <text class="d-text-low" x="310" y="234" text-anchor="middle">0.75</text>
+    <text class="d-text-low" x="450" y="234" text-anchor="middle">0.80</text>
+    <text class="d-text-low" x="590" y="234" text-anchor="middle">0.85</text>
+  </svg>
+  <figcaption>Na mesma fold de teste, o embedding congelado vence o flat decoder e as contagens na janela, e perde para as contagens de histórico completo sem schema.</figcaption>
+</figure>
+
 ## Limites e modos de falha
 
 O escore zero-shot está entrelaçado com a atividade: seu log correla 0,39–0,49 com o log das transações

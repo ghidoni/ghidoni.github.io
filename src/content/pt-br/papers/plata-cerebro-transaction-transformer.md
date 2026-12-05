@@ -34,6 +34,32 @@ $$
 
 Uma segunda cabeça, solo, é treinada sem o score de aplicação. O serving entrega três artefatos por conta — escore solo, residual e embedding — nunca a soma.
 
+<figure class="diagram">
+  <svg viewBox="0 0 640 250" role="img" aria-label="Cinco herdeiros com cross-fitting em torno de um checkpoint LUCA compartilhado, ligados em anel por uma loss de alinhamento" data-pagefind-ignore>
+    <text class="d-text-hi" x="320" y="24" text-anchor="middle">Five heirs, one ancestor, one honest score</text>
+    <line class="d-line-dashed" x1="320" y1="52" x2="394" y2="106" />
+    <line class="d-line-dashed" x1="394" y1="106" x2="366" y2="193" />
+    <line class="d-line-dashed" x1="366" y1="193" x2="274" y2="193" />
+    <line class="d-line-dashed" x1="274" y1="193" x2="246" y2="106" />
+    <line class="d-line-dashed" x1="246" y1="106" x2="320" y2="52" />
+    <circle class="d-box-accent" cx="320" cy="130" r="34" />
+    <text class="d-text-accent" x="320" y="127" text-anchor="middle">LUCA</text>
+    <text class="d-text-low" x="320" y="143" text-anchor="middle">28 days</text>
+    <circle class="d-box" cx="320" cy="52" r="22" />
+    <text class="d-text" x="320" y="56" text-anchor="middle">h1</text>
+    <circle class="d-box" cx="394" cy="106" r="22" />
+    <text class="d-text" x="394" y="110" text-anchor="middle">h2</text>
+    <circle class="d-box" cx="366" cy="193" r="22" />
+    <text class="d-text" x="366" y="197" text-anchor="middle">h3</text>
+    <circle class="d-box" cx="274" cy="193" r="22" />
+    <text class="d-text" x="274" y="197" text-anchor="middle">h4</text>
+    <circle class="d-box" cx="246" cy="106" r="22" />
+    <text class="d-text" x="246" y="110" text-anchor="middle">h5</text>
+    <text class="d-text-low" x="16" y="236">each heir trains on 4 of 5 folds; the ring loss ties neighbours on shared folds</text>
+  </svg>
+  <figcaption>Cross-fitting dá scores honestos; um ancestral compartilhado e uma loss em anel mantêm os cinco espaços de embedding comparáveis.</figcaption>
+</figure>
+
 ## Evidência
 
 A avaliação é out-of-time, na primeira decisão de limite de crédito de cada conta, contra o stack de produção composto de score de aplicação mais módulo comportamental; o alvo é inadimplência a partir de 60 dias de atraso em até seis meses. A Plata reporta 8,6 pp de Gini e 4,3 pp de AUC, recalculados de forma independente sobre faturas juntadas ao log de scoring de produção, e não sobre a amostra de modelagem. Duas afirmações subsidiárias importam: só as transações ordenam o risco melhor do que qualquer um dos dois componentes do stack existente, e remover o módulo comportamental depois que o Cerebro está no lugar custa quase nada.

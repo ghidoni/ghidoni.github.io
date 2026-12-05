@@ -62,6 +62,37 @@ A tabela de amostragem negativa é a que admite uma leitura alternativa (Tabela 
 
 No estudo de caso de embeddings, um recomendador two-tower é construído para predição do próximo merchant, com uma torre a partir dos embeddings de usuário do TREASURE e outra a partir dos embeddings de merchant, contra embeddings treinados de forma supervisionada na tarefa. O ganho médio reportado é de 104% em HR@K e NDCG@K, mostrado apenas como figura. O scaling também é só figura: o scaling de dados tende a subir, com um ponto extrapolado em um trilhão de transações, o scaling de modelo satura, e ambos rodam em precisão de 16 bits.
 
+<figure class="diagram">
+  <svg viewBox="0 0 640 250" role="img" aria-label="Barras agrupadas de Prec@1 por campo categórico para amostragem de negativos independente versus compartilhada" data-pagefind-ignore>
+    <text class="d-text-hi" x="320" y="22" text-anchor="middle">Negative pool size decides the high-cardinality heads</text>
+    <line class="d-axis" x1="60" y1="210" x2="620" y2="210" />
+    <line class="d-grid" x1="60" y1="157" x2="620" y2="157" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="60" y1="103" x2="620" y2="103" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="60" y1="50" x2="620" y2="50" stroke-dasharray="3 5" />
+    <text class="d-text-low" x="52" y="214" text-anchor="end">0</text>
+    <text class="d-text-low" x="52" y="161" text-anchor="end">0.2</text>
+    <text class="d-text-low" x="52" y="107" text-anchor="end">0.4</text>
+    <text class="d-text-low" x="52" y="54" text-anchor="end">0.6</text>
+    <rect class="d-box-alt" x="90" y="194" width="30" height="16" rx="2" />
+    <rect class="d-box-accent" x="124" y="172" width="30" height="38" rx="2" />
+    <rect class="d-box-alt" x="230" y="174" width="30" height="36" rx="2" />
+    <rect class="d-box-accent" x="264" y="160" width="30" height="50" rx="2" />
+    <rect class="d-box-alt" x="370" y="95" width="30" height="115" rx="2" />
+    <rect class="d-box-accent" x="404" y="94" width="30" height="116" rx="2" />
+    <rect class="d-box-alt" x="510" y="60" width="30" height="150" rx="2" />
+    <rect class="d-box-accent" x="544" y="60" width="30" height="150" rx="2" />
+    <text class="d-text" x="130" y="230" text-anchor="middle">merchant</text>
+    <text class="d-text" x="270" y="230" text-anchor="middle">city</text>
+    <text class="d-text" x="410" y="230" text-anchor="middle">category</text>
+    <text class="d-text" x="550" y="230" text-anchor="middle">country</text>
+    <rect class="d-box-alt" x="380" y="34" width="12" height="12" rx="2" />
+    <text class="d-text-low" x="398" y="45">5 negatives</text>
+    <rect class="d-box-accent" x="500" y="34" width="12" height="12" rx="2" />
+    <text class="d-text-low" x="518" y="45">1,024 shared</text>
+  </svg>
+  <figcaption>Cinco negativos independentes bastam para campos de baixa cardinalidade; acurácia de merchant e cidade só chega com o pool compartilhado de 1.024 negativos.</figcaption>
+</figure>
+
 ## Limites e modos de falha
 
 Quase nada da manchete é verificável. RI é uma razão contra um sistema implantado não nomeado, e a métrica de comportamento anômalo é interna e não divulgada, então o leitor não consegue recuperar um tamanho de efeito, uma taxa-base, nem sequer a direção da comparação se o baseline fosse retreinado. A linha de pesos iguais mostra RI em 0,1768: uma razão tão baixa só é possível porque a métrica é proprietária, e isso não é evidência sobre a qualidade do modelo em nenhum sentido absoluto. A mesma cautela vale para a cifra de 104%, que aparece como 90% na introdução e nunca como HR@K absoluto.

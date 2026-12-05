@@ -82,6 +82,34 @@ costs 0.0010, 0.0021 and 0.0098 across the three datasets; removing the static-f
 more than the entire architectural change buys, and the gap to TabBERT is smaller than the
 pre-training effect.
 
+<figure class="diagram">
+  <svg viewBox="0 0 640 260" role="img" aria-label="Grouped bars of pretraining hours on one A100 for TabBERT and FATA-Trans across three datasets" data-pagefind-ignore>
+    <text class="d-text-hi" x="320" y="22" text-anchor="middle">Pretraining time on one A100</text>
+    <line class="d-axis" x1="80" y1="200" x2="600" y2="200" />
+    <line class="d-grid" x1="80" y1="150" x2="600" y2="150" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="80" y1="100" x2="600" y2="100" stroke-dasharray="3 5" />
+    <line class="d-grid" x1="80" y1="50" x2="600" y2="50" stroke-dasharray="3 5" />
+    <text class="d-text-low" x="72" y="204" text-anchor="end">0</text>
+    <text class="d-text-low" x="72" y="154" text-anchor="end">30h</text>
+    <text class="d-text-low" x="72" y="104" text-anchor="end">60h</text>
+    <text class="d-text-low" x="72" y="54" text-anchor="end">90h</text>
+    <rect class="d-box-alt" x="90" y="62" width="36" height="138" rx="3" />
+    <rect class="d-box-accent" x="130" y="100" width="36" height="100" rx="3" />
+    <rect class="d-box-alt" x="270" y="182" width="36" height="18" rx="3" />
+    <rect class="d-box-accent" x="310" y="189" width="36" height="11" rx="3" />
+    <rect class="d-box-alt" x="450" y="98" width="36" height="102" rx="3" />
+    <rect class="d-box-accent" x="490" y="155" width="36" height="45" rx="3" />
+    <text class="d-text" x="128" y="230" text-anchor="middle">synthetic</text>
+    <text class="d-text" x="308" y="230" text-anchor="middle">movies</text>
+    <text class="d-text" x="488" y="230" text-anchor="middle">electronics</text>
+    <rect class="d-box-alt" x="300" y="34" width="12" height="12" rx="2" />
+    <text class="d-text-low" x="318" y="45">TabBERT</text>
+    <rect class="d-box-accent" x="400" y="34" width="12" height="12" rx="2" />
+    <text class="d-text-low" x="418" y="45">FATA-Trans</text>
+  </svg>
+  <figcaption>Removing replicated static fields cuts pretraining time by 28% to 56% across the three datasets, the clearest measured effect in the paper.</figcaption>
+</figure>
+
 ## Limits and failure modes
 
 Every number is a single run. There are no seeds, no standard deviations, no confidence intervals and
