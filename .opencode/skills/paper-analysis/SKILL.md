@@ -1,6 +1,6 @@
 ---
 name: Paper Analysis
-description: Turn a paper or article (URL, arXiv id, or local PDF) into a cited bilingual /papers entry — an English analysis plus its pt-BR translation, with original SVG diagrams where they earn their place and a reserved "My take" section left for the author to write.
+description: Turn a paper or article (URL, arXiv id, or local PDF) into a cited bilingual /papers entry — an English analysis plus its pt-BR translation, with original SVG diagrams where they earn their place.
 ---
 
 # Paper analysis
@@ -30,8 +30,8 @@ be something a sceptical reviewer would accept.
 
 1. **Never invent metadata or numbers.** Title, authors, year, venue and link come from the source.
    Quote a result only if it appears in the paper. If a field cannot be confirmed, omit it.
-2. **Never write the "My take" section.** That section belongs to the site's author. Create the
-   heading and the placeholder marker exactly as templated, in both languages, then stop.
+2. **Stop after "What this changes".** Do not create a closing opinion section. That belongs to the
+   site's author and is added separately, when they want to.
 3. **Say what is missing.** If the paper does not report compute, seeds, data filtering, or an
    ablation, write "not reported" and treat that as a finding — it is often the most useful line on
    the page.
@@ -52,8 +52,8 @@ be something a sceptical reviewer would accept.
 9. **A figure must carry information the prose does not.** Never invent a plot, never chart numbers
    the paper does not report, and never use Markdown image syntax (it trips the translation gate).
    Follow `references/figures.md`.
-10. **The translation is a mirror, not a rewrite.** Same headings, equations, figures, list items and
-    take marker; translate prose only, per `references/translation.md`.
+10. **The translation is a mirror, not a rewrite.** Same headings, equations, figures and list items;
+    translate prose only, per `references/translation.md`.
 
 ## 1. Get the source
 
@@ -128,8 +128,8 @@ Copy `references/template.md` from this skill and fill it in. The section order 
    learning generally: training, serving, evaluation, tooling. Not tied to any one project. At most
    three points; if the paper is narrow enough that nothing generalises, say so and keep it short
    rather than manufacturing relevance.
-6. **My take** — heading plus the `<!-- take:pending -->` marker and placeholder blockquote, always
-   last.
+
+The page ends here. Do not add a closing opinion section, placeholder, or marker.
 
 Place each figure directly after the paragraph it explains; the caption states the takeaway, not the
 content. Target 700–1200 words. Numbers over narrative; conditions over adjectives. Avoid marketing
@@ -146,11 +146,10 @@ Create `src/content/pt-br/papers/<slug>.md` from the finished English page. Read
 
 - frontmatter: copy everything except `summary`, which you translate; **`title` is the source's
   title and stays verbatim**;
-- headings: `Método`, `Evidência`, `Limites e modos de falha`, `O que isso muda`, `Minha leitura`;
+- headings: `Método`, `Evidência`, `Limites e modos de falha`, `O que isso muda`;
 - math copied byte-for-byte; figures copied with only `alt`, `aria-label`, `<title>` and
   `<figcaption>` translated;
-- internal links prefixed with `/pt-br/`; asset paths under `/papers/` unchanged;
-- the `take:pending` marker kept in both files.
+- internal links prefixed with `/pt-br/`; asset paths under `/papers/` unchanged.
 
 Translate the full body — never summarise, omit, reorder or add content. Use the glossary and voice in
 `docs/translation-guide.md` (Brazilian Portuguese, "você", never "tu", preserve hedging).
@@ -169,8 +168,8 @@ Check `ls src/content/papers/` first and never reuse a slug. The slug is never t
 
 If the analysis already exists (the user asked you to redo or extend it), update **both** files in
 place rather than creating a second entry with a variant slug. Keep the existing slug — it is the
-page's permanent URL — and keep any "My take" text the author already wrote, unless they asked you to
-change it.
+page's permanent URL — and leave any closing opinion section the author already wrote untouched,
+unless they asked you to change it.
 
 ## 7. Choose tags
 
@@ -191,10 +190,8 @@ npm run check
 npm run build
 ```
 
-`i18n:status` must list the new pair as translated and report no structural problems. `npm run build`
-prints a warning when a non-draft paper still contains `take:pending`. That warning is **expected** for a
-freshly generated page — the CI build sets `STRICT_TAKES=1` and fails the deploy instead, so a page
-cannot go live without the author's take.
+`i18n:status` must list the new pair as translated and report no structural problems. `npm run check`
+and `npm run build` must both pass.
 
 Confirm both routes exist, and that any figure landed in the build:
 
@@ -213,5 +210,5 @@ Tell the user, briefly:
 - the figures you added: what each one shows, and for borrowed figures the licence and attribution;
 - which metadata was confirmed and which was omitted or marked "not reported";
 - the one or two claims you were least able to verify from the source;
-- that the "My take" section is theirs to write **in both languages**, and that `take:pending` must be
-  removed from both files before the page can deploy.
+- that the page stops at "What this changes" and has no closing opinion section — that part is theirs
+  to write when they want it.
