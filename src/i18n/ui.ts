@@ -11,7 +11,7 @@ const en = {
   site: {
     description:
       'My thoughts, notes, readings, and other things I find interesting and useful about data science, machine learning, and software engineering.',
-    now: 'Staff Data Scientist at Itaú Unibanco. Working on credit risk modeling.',
+    now: 'Staff data scientist at Itaú Unibanco. Working on credit risk modeling.',
   },
   nav: {
     label: 'Main',
@@ -111,7 +111,7 @@ const ptBR: Dictionary = {
   site: {
     description:
       'Meus pensamentos, notas, leituras e outras coisas que acho interessantes e úteis sobre ciência de dados, aprendizado de máquina e engenharia de software.',
-    now: 'Staff Data Scientist no Itaú Unibanco. Trabalhando com modelagem de risco de crédito.',
+    now: 'Cientista de dados especialista no Itaú Unibanco. Trabalhando com modelagem de risco de crédito.',
   },
   nav: {
     label: 'Principal',
