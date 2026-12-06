@@ -112,7 +112,7 @@ The `paper-analysis` skill (`.opencode/skills/paper-analysis/`) fetches the sour
 metadata and evidence, and writes a pair of files: `src/content/papers/<slug>.md` and its pt-BR
 translation under `src/content/pt-br/papers/`. It follows the fixed section order used by the
 existing pages, reuses your tags, adds one to three original SVG diagrams when a picture carries the
-argument better than a paragraph would, and stops before the last section.
+argument better than a paragraph would, and stops after "What this changes".
 
 Figures use the same `figure.diagram` / `d-*` kit as the notes, so they follow both themes. Borrowed
 paper figures are the exception: the skill only hosts one when the source licence allows
@@ -120,25 +120,16 @@ redistribution, records the attribution in the file, and links the figure otherw
 SVG skeleton live in `.opencode/skills/paper-analysis/references/figures.md`; the translation
 invariants live in `references/translation.md`.
 
-**The last section is yours.** Generated pages end with:
-
-```md
-## My take
-
-<!-- take:pending -->
-
-> _Not written yet. Replace this block with your own opinion…_
-```
-
-Two guardrails make this hard to get wrong:
+**The closing take is yours.** The skill does not create it. When you want to publish an opinion,
+add `## My take` in the English page and `## Minha leitura` in the translation. If you scaffold it
+with the placeholder, two guardrails apply:
 
 - `npm run build` warns if a non-draft paper still contains `take:pending`.
 - The GitHub Actions build sets `STRICT_TAKES=1`, so the same check **fails the deploy** instead of
-  warning. A generated analysis cannot go live without your take.
+  warning. A page with an unwritten take cannot go live.
 
-Write the opinion, delete the marker (and the blockquote), then commit. If you ever want to publish
-an analysis without an opinion, delete the whole `## My take` section — the check only looks for the
-marker.
+Write the opinion, delete the marker (and the blockquote), then commit. If you want to publish an
+analysis without an opinion, just leave the section out — the check only looks for the marker.
 
 You can also skip the command and ask for the skill directly (`@paper-analysis`) or write the page
 by hand; nothing about the site depends on the agent.

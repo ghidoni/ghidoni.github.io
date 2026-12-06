@@ -30,27 +30,13 @@ invariants). This file only records what is specific to papers.
 | `## Evidence` | `## Evidência` |
 | `## Limits and failure modes` | `## Limites e modos de falha` |
 | `## What this changes` | `## O que isso muda` |
-| `## My take` | `## Minha leitura` |
 
 The heading count must match the source; `scripts/check-translations.mjs` enforces it. Do not add a
 Portuguese-only heading (a "Contexto" or "Resumo" section is a structural failure).
 
-## Take marker
-
-Copy `<!-- take:pending -->` and translate the placeholder blockquote around it. Both files must contain
-the marker or neither: the structural check compares it, and `scripts/check-papers.mjs` blocks the deploy
-for either language.
-
-```md
-## Minha leitura
-
-<!-- take:pending -->
-
-> _Ainda não escrita. Substitua este bloco pela sua opinião — o que te convenceu, o que você duvida,
-> e se isso muda como você constrói._
-```
-
-Never write the take itself, in either language.
+The analysis ends after "What this changes" — do not invent a closing section. If the English page
+already has one (an author-written take), translate it faithfully and keep its position; the mapping
+is `## My take` → `## Minha leitura`.
 
 ## What stays literal
 

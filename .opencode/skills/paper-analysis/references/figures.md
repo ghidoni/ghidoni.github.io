@@ -15,7 +15,7 @@ exception, not the norm (see [Paper figures](#paper-figures)).
    the numbers are approximate or only described qualitatively, draw a schematic instead.
 2. **One idea per figure.** If a diagram needs two captions, it is two diagrams.
 3. **Placement.** Put the figure immediately after the paragraph that first needs it — usually inside
-   Method or Evidence. Figures never go in the opening, in Limits, or after "My take".
+   Method or Evidence. Figures never go in the opening or in Limits.
 4. **No new headings.** The section order is fixed; a figure does not introduce a section.
 5. **Never use Markdown image syntax.** `![alt](/papers/…)` is read by `scripts/check-translations.mjs`
    as an internal page link without `/pt-br/` and fails the gate. Use the HTML `<figure>` block below.

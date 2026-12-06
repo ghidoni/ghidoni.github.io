@@ -46,14 +46,9 @@ hyperparameters), and anything the abstract oversells. "Not reported" is a valid
 serving, evaluation, tooling. At most three points. No tie-in to a specific project; if nothing
 generalises, say so in a sentence and stop.>
 
-## My take
-
-<!-- take:pending -->
-
-> _Not written yet. Replace this block with your own opinion — what convinced you, what you doubt,
-> and whether it changes how you build._
-
 <!--
+  The page ends after "What this changes". Do not add a closing opinion section.
+
   The same structure becomes src/content/pt-br/papers/<slug>.md:
   title/links/tags/dates copied, summary and body translated, headings per
   references/translation.md, figures kept identical except alt/aria/caption.
